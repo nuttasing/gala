@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anime Battle Legends</title>
+<style>
+body {
+  margin: 0;
+  background: #101525;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+h1 { color: orange; }
+.arena {
+  background: linear-gradient(#3c82b9,#f2a34a);
+  padding: 25px 10px;
+  height: 280px;
+  position: relative;
+}
+.fighter {
+  font-size: 85px;
+  position: absolute;
+  bottom: 35px;
+}
+#hero { left: 15%; }
+#enemy { right: 15%; }
+.hp {
+  width: 40%;
+  height: 18px;
+  background: #333;
+  display: inline-block;
+  margin: 5px;
+}
+.bar {
+  height: 100%;
+  background: limegreen;
+  width: 100%;
+}
+button {
+  background: #ed7823;
+  color: white;
+  border: 0;
+  padding: 15px;
+  margin: 5px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:active { transform: scale(.95); }
+#log { min-height: 30px; color: yellow; }
+</style>
+</head>
+<body>
+
+<h1>🔥 ANIME BATTLE LEGENDS 🔥</h1>
+<p>PLAYER VS CPU</p>
+
+<div>
+  PLAYER ❤️
+  <div class="hp"><div id="php" class="bar"></div></div>
+  <br>
+  ENEMY ❤️
+  <div class="hp"><div id="ehp" class="bar"></div></div>
+</div>
+
+<div class="arena">
+  <div id="hero" class="fighter">🥷</div>
+  <div id="enemy" class="fighter">👹</div>
+</div>
+
+<p id="energy">⚡ Ki: 100</p>
+<p id="log">เริ่มการต่อสู้!</p>
+
+<div>
+  <button onclick="attack(10)">👊 โจมตี</button>
+  <button onclick="attack(20)">💥 พลังโจมตี</button>
+  <button onclick="special()">🔥 ท่าไม้ตาย</button>
+  <button onclick="dodge()">💨 หลบหลีก</button>
+</div>
+
+<script>
+let playerHP = 100;
+let enemyHP = 100;
+let ki = 100;
+let dodging = false;
+let gameOver = false;
+
+function update() {
+  document.getElementById("php").style.width =
+    Math.max(0,playerHP) + "%";
+  document.getElementById("ehp").style.width =
+    Math.max(0,enemyHP) + "%";
+  document.getElementById("energy").innerText =
+    "⚡ Ki: " + ki;
+}
+
+function message(text) {
+  document.getElementById("log").innerText = text;
+}
+
+function attack(damage) {
+  if(gameOver) return;
+  if(ki < 10) {
+    message("พลัง Ki ไม่เพียงพอ!");
+    return;
+  }
+  ki -= 10;
+  enemyHP -= damage;
+  message("โจมตีโดนศัตรู! -" + damage + " HP");
+  finishCheck();
+  if(!gameOver) enemyTurn();
+  update();
+}
+
+function special() {
+  if(gameOver) return;
+  if(ki < 50) {
+    message("ต้องมี Ki 50 เพื่อใช้ท่าไม้ตาย!");
+    return;
+  }
+  ki -= 50;
+  enemyHP -= 45;
+  message("🔥 FINAL BLAST!! โจมตี 45!");
+  finishCheck();
+  if(!gameOver) enemyTurn();
+  update();
+}
+
+function dodge() {
+  if(gameOver) return;
+  if(ki < 20) {
+    message("Ki ไม่พอ!");
+    return;
+  }
+  ki -= 20;
+  dodging = true;
+  message("💨 หลบการโจมตี!");
+  enemyTurn();
+  update();
+}
+
+function enemyTurn() {
+  setTimeout(() => {
+    if(gameOver) return;
+    if(dodging) {
+      message("หลบสำเร็จ!");
+      dodging = false;
+    } else {
+      let damage = Math.floor(Math.random()*12)+8;
+      playerHP -= damage;
+      message("ศัตรูโจมตี! -" + damage + " HP");
+    }
+    ki = Math.min(100,ki+15);
+    finishCheck();
+    update();
+  },500);
+}
+
+function finishCheck() {
+  if(enemyHP <= 0) {
+    enemyHP = 0;
+    gameOver = true;
+    message("🏆 YOU WIN!");
+  }
+  if(playerHP <= 0) {
+    playerHP = 0;
+    gameOver = true;
+    message("💀 YOU LOSE!");
+  }
+}
+
+update();
+</script>
+</body>
+</html>
